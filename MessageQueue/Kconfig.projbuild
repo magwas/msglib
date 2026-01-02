@@ -1,0 +1,30 @@
+menu "Message passing"
+    config MSG_PAYLOAD_LENGTH
+        int "payload length"
+        range 12 128
+        default 64
+        help
+            Length of the payload for system messages
+
+    config MSG_QUEUE_LENGTH
+        int "queue length"
+        range 4 128
+        default 16
+        help
+            Length of the queue
+
+    config MSG_LISTENERS_COUNT_MAX
+        int "max number of listeners"
+        range 4 128
+        default 16
+        help
+            The maximum number of listeners for system messages
+
+    config MSG_TYPES_MAX
+        int "max number of message types"
+        range 4 30
+        default 16
+        help
+            The maximum number of message types.
+
+endmenu
