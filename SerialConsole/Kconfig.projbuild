@@ -1,0 +1,10 @@
+menu "msglib Serial Console"
+
+    config MSG_SERIAL_UART
+        int "UART number to use"
+        range 0 2
+        default 0
+        help
+            the uart number to use
+
+endmenu

@@ -17,22 +17,16 @@ void MessageQueue::begin() {
     mutex = xSemaphoreCreateMutex();
     queue = xQueueCreate(CONFIG_MSG_QUEUE_LENGTH,sizeof(Message));
     for(int i=0;i<CONFIG_MSG_LISTENERS_COUNT_MAX;i++) {
-        listeners[i].type=MESSAGE_TYPE_NONE;
+        listeners[i].type=MessageType::None;
     }
-    for(int i=0;i<CONFIG_MSG_TYPES_MAX;i++) {
-        messageNames[i]=NULL;
-    }
-    registerMessageType("None");
-    registerMessageType("All");
-    registerMessageType("Stdout");
-    registerMessageType("Queuecmd");
-    BaseType_t a = xTaskCreate(
+    BaseType_t created = xTaskCreate(
         task,
-        "queue",
+        "dispatcher",
         2000,
         (void *) this,
         1,NULL);
-    printf("created task %u (%u)\n",a,pdPASS);
+    if(created != pdPASS)
+        printf("failed to create dispatcher task:%u\n",created);
 }
 
 
@@ -75,7 +69,7 @@ BaseType_t MessageQueue::receive(Message *msg) {
 int MessageQueue::registerListener(MessageType type,Listener listener) {
     taskENTER_CRITICAL(mutex);
     for(int i=0;i<CONFIG_MSG_LISTENERS_COUNT_MAX;i++) {
-        if(listeners[i].type==MESSAGE_TYPE_NONE) {
+        if(listeners[i].type==MessageType::None) {
             listeners[i].type = type;
             listeners[i].listener = listener;
             taskEXIT_CRITICAL(mutex);
@@ -90,7 +84,7 @@ int MessageQueue::unregisterListener(MessageType type,Listener listener) {
     taskENTER_CRITICAL(mutex);
     for(int i=0;i<CONFIG_MSG_LISTENERS_COUNT_MAX;i++) {
         if(listeners[i].type==type && listeners[i].listener == listener) {
-            listeners[i].type = MESSAGE_TYPE_NONE;
+            listeners[i].type = MessageType::None;
             taskEXIT_CRITICAL(mutex);
             return i;
         }
@@ -101,40 +95,12 @@ int MessageQueue::unregisterListener(MessageType type,Listener listener) {
 int MessageQueue::dispatch(Message *msg) {
     int count = 0;
     for(int i=0;i<CONFIG_MSG_LISTENERS_COUNT_MAX;i++) {
-        if(listeners[i].type == MESSAGE_TYPE_ALL || listeners[i].type==msg->type) {
+        if(listeners[i].type == MessageType::All || listeners[i].type==msg->type) {
             (*(listeners[i].listener))(msg);
             count++;
         }
     }
     return count;
-}
-
-MessageType MessageQueue::registerMessageType(char const * name) {
-    for(int i=0;i<CONFIG_MSG_TYPES_MAX;i++) {
-        if(messageNames[i]==NULL) {
-            messageNames[i]=(char *)name;
-            return i;
-        }
-    }
-    return -1;
-}
-
-MessageType MessageQueue::getMessageTypeByName(char * name){
-    for(int i=0;i<CONFIG_MSG_TYPES_MAX;i++) {
-        if(strcmp(messageNames[i],name)) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-void MessageQueue::enumerateMessageTypes(MessageType console){
-    for(int i=0;i<CONFIG_MSG_TYPES_MAX;i++) {
-        if(messageNames[i] == NULL)
-            return;
-        send(console,"%u:%s",i,messageNames[i]);
-    }
-    return;
 }
 
 MessageQueue systemQueue = MessageQueue();

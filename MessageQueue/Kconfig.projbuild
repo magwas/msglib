@@ -1,17 +1,57 @@
 menu "Message passing"
-    config MSG_PAYLOAD_LENGTH
-        int "payload length"
-        range 12 128
-        default 64
-        help
-            Length of the payload for system messages
 
-    config MSG_QUEUE_LENGTH
-        int "queue length"
-        range 4 128
-        default 16
+    choice MSG_PAYLOAD_LENGTH
+        prompt "payload length"
+        default MSG_PAYLOAD_LENGTH_64
         help
-            Length of the queue
+            Length of the payload for system messages. Must be at least 8 and a multiple of 4.
+
+    config MSG_PAYLOAD_LENGTH_8
+        bool "8 bytes"
+
+    config MSG_PAYLOAD_LENGTH_12
+        bool "12 bytes"
+
+    config MSG_PAYLOAD_LENGTH_16
+        bool "16 bytes"
+
+    config MSG_PAYLOAD_LENGTH_20
+        bool "20 bytes"
+
+    config MSG_PAYLOAD_LENGTH_24
+        bool "24 bytes"
+
+    config MSG_PAYLOAD_LENGTH_28
+        bool "28 bytes"
+
+    config MSG_PAYLOAD_LENGTH_32
+        bool "32 bytes"
+
+    config MSG_PAYLOAD_LENGTH_64
+        bool "64 bytes"
+
+    config MSG_PAYLOAD_LENGTH_128
+        bool "128 bytes"
+
+    endchoice
+
+    config MSG_PAYLOAD_LENGTH
+        int
+        default 8 if MSG_PAYLOAD_LENGTH_8
+        default 12 if MSG_PAYLOAD_LENGTH_12
+        default 16 if MSG_PAYLOAD_LENGTH_16
+        default 20 if MSG_PAYLOAD_LENGTH_20
+        default 24 if MSG_PAYLOAD_LENGTH_24
+        default 28 if MSG_PAYLOAD_LENGTH_28
+        default 32 if MSG_PAYLOAD_LENGTH_32
+        default 64 if MSG_PAYLOAD_LENGTH_64
+        default 128 if MSG_PAYLOAD_LENGTH_128
+        config MSG_QUEUE_LENGTH
+            int "queue length"
+            range 4 128
+            default 16
+            help
+                Length of the queue
 
     config MSG_LISTENERS_COUNT_MAX
         int "max number of listeners"
@@ -19,12 +59,5 @@ menu "Message passing"
         default 16
         help
             The maximum number of listeners for system messages
-
-    config MSG_TYPES_MAX
-        int "max number of message types"
-        range 4 30
-        default 16
-        help
-            The maximum number of message types.
 
 endmenu

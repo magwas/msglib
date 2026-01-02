@@ -2,11 +2,9 @@
 #define MESSAGE_QUEUE_H
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
+#include "config.h"
 
-typedef uint8_t MessageType;
-#define MESSAGE_TYPE_NONE 0
-#define MESSAGE_TYPE_ALL 1
-#define MESSAGE_TYPE_STDOUT 2
+
 
 typedef struct  Message {
     MessageType type;
@@ -37,7 +35,6 @@ class MessageQueue {
         SemaphoreHandle_t mutex = NULL;
         QueueHandle_t queue;
         ListenerEntry listeners[CONFIG_MSG_LISTENERS_COUNT_MAX];
-        char * messageNames[CONFIG_MSG_TYPES_MAX];
     public:
         void begin();
         void send(Message *message);
@@ -49,8 +46,6 @@ class MessageQueue {
         int unregisterListener(MessageType type,Listener listener);
         int dispatch(Message *msg);
         MessageType registerMessageType(char const * name);
-        MessageType getMessageTypeByName(char * name);
-        void enumerateMessageTypes(MessageType console);
 };
 
 extern MessageQueue systemQueue;
