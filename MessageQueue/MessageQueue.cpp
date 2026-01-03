@@ -1,5 +1,6 @@
 #include <string.h>
 #include "MessageQueue.h"
+#include "freertos/portmacro.h"
 
 void task(void *param) {
     MessageQueue* queue=(MessageQueue*)param;
@@ -13,7 +14,6 @@ void task(void *param) {
 }
 
 void MessageQueue::begin() {
-    printf("initializing queue\n");
     mutex = xSemaphoreCreateMutex();
     queue = xQueueCreate(CONFIG_MSG_QUEUE_LENGTH,sizeof(Message));
     for(int i=0;i<CONFIG_MSG_LISTENERS_COUNT_MAX;i++) {
@@ -22,7 +22,7 @@ void MessageQueue::begin() {
     BaseType_t created = xTaskCreate(
         task,
         "dispatcher",
-        2000,
+        4000,
         (void *) this,
         1,NULL);
     if(created != pdPASS)
@@ -31,7 +31,10 @@ void MessageQueue::begin() {
 
 
 void MessageQueue::send(Message *messageP) {
-    xQueueSend(queue, (void *)messageP, 10);
+//    int waitTicks = 0;
+//    if(pdFALSE==xPortInIsrContext())
+//        waitTicks=10;
+    xQueueSend(queue, (void *)messageP, 0);
 }
 
 void MessageQueue::send(MessageType type, char value) {
@@ -53,11 +56,11 @@ void MessageQueue::send(MessageType type, const char* fmt,...) {
 }
 
 void MessageQueue::send(MessageType type, size_t length, ...) {
+    va_list args;
+    va_start(args, length);
     Message msg;
-    char *p=(char *) &length;
-    p+= sizeof(size_t);
     msg.type=type;
-    memcpy(msg.payload,p,length);
+    memcpy(msg.payload,args,length);
     send(&msg);
 }
 
