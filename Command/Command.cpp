@@ -63,33 +63,43 @@ void Command::help() {
 COMMAND_TABLE
 #undef ENTRY
 }
-void Command::cmdParser(Message * message) {
-    char * payload=message->payload;
+
+void Command::parseCommand(char *payload, Message* msg) {
     uint32_t arg1;
     uint32_t arg2;
     uint32_t arg3;
     char command[CONFIG_MSG_PAYLOAD_LENGTH];
     int tokens =sscanf(payload, "%s %lu %lu %lu\n",command, &arg1, &arg2, &arg3);
     CommandParams params = commandToMessageType(command);
-    Message msg;
-    msg.type=MessageType::Stdout;
     if(params.type == MessageType::None) {
         help();
         return;
-    } else if(params.args == 0xff) {
-        msg.type = params.type;
-        sscanf(payload,"%s %s\n",command,msg.payload);
-    } else if(tokens != params.args +1) {
-        sprintf(msg.payload,"need %u args: %.10s",params.args,payload);
-    } else {
-        msg.type = params.type;
-        CommandPayload *payload = (CommandPayload *)msg.payload;
-        payload->arg1 = arg1;
-        payload->arg2 = arg2;
-        payload->arg3 = arg3;
     }
-    systemQueue.send(&msg);
+    if(params.args == 0xff) {
+        msg->type = params.type;
+        size_t read;
+        sscanf(payload,"%s %n\n",command,&read);
+        strncpy(msg->payload,payload+read,CONFIG_MSG_PAYLOAD_LENGTH-read);
+        return;
+    }
+    if(tokens != params.args +1) {
+        systemQueue.send(MessageType::Stdout,"need %u args: %.10s",params.args,payload);
+        return;
+    }
+    msg->type = params.type;
+    CommandPayload *newPayload = (CommandPayload *)msg->payload;
+    newPayload->arg1 = arg1;
+    newPayload->arg2 = arg2;
+    newPayload->arg3 = arg3;
+}
 
+void Command::cmdParser(Message * message) {
+    Message msg;
+    char * payload=message->payload;
+    msg.type=MessageType::None;
+    parseCommand(payload,&msg);
+    if(msg.type != MessageType::None)
+        systemQueue.send(&msg);
 }
 
 void Command::begin(){

@@ -1,0 +1,3 @@
+dependencies:
+  MessageQueue:
+    path: ${MESSAGING_LIB}/MessageQueue
