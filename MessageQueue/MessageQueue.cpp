@@ -31,10 +31,10 @@ void MessageQueue::begin() {
 
 
 void MessageQueue::send(Message *messageP) {
-//    int waitTicks = 0;
-//    if(pdFALSE==xPortInIsrContext())
-//        waitTicks=10;
-    xQueueSend(queue, (void *)messageP, 0);
+    int waitTicks = 0;
+    if(pdFALSE==xPortInIsrContext())
+        waitTicks=10;
+    xQueueSend(queue, (void *)messageP, waitTicks);
 }
 
 void MessageQueue::send(MessageType type, char value) {
