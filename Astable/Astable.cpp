@@ -63,8 +63,8 @@ void Astable::command(Message * msg) {
         }
         return;
     }
-    if(ch>ASTABLE_CHANNEL_COUNT)
-        systemQueue.send(MessageType::Stdout,"have only %u channels",ASTABLE_CHANNEL_COUNT);
+    if(ch>CONFIG_MSG_ASTABLE_CHANNEL_COUNT)
+        systemQueue.send(MessageType::Stdout,"have only %u channels",CONFIG_MSG_ASTABLE_CHANNEL_COUNT);
     switch(cmd) {
         case 0:
             if(value==1)
@@ -108,7 +108,7 @@ Astable::Astable() {
 
 }
 void Astable::begin() {
-    for(int i=0;i<ASTABLE_CHANNEL_COUNT;i++) {
+    for(int i=0;i<CONFIG_MSG_ASTABLE_CHANNEL_COUNT;i++) {
         channel[i].channelId=i;
     }
     esp_err_t err = gpio_install_isr_service(0);
@@ -155,12 +155,12 @@ void Astable::stop() {
 }
 
 void Astable::listener(Message *msg) {
-    for(int i=0;i<ASTABLE_CHANNEL_COUNT;i++) {
+    for(int i=0;i<CONFIG_MSG_ASTABLE_CHANNEL_COUNT;i++) {
         if(channel[i].lastMillis!=0)
             channel[i].measure();
     }
 }
 
 
-Astable Astable::channel[ASTABLE_CHANNEL_COUNT];
+Astable Astable::channel[CONFIG_MSG_ASTABLE_CHANNEL_COUNT];
 gpio_num_t Astable::enablePin=(gpio_num_t)-1;

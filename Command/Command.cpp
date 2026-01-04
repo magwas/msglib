@@ -102,6 +102,33 @@ void Command::cmdParser(Message * message) {
         systemQueue.send(&msg);
 }
 
+void Command::messageToString(Message *msg,char *buffer) {
+    char name[10];
+    CommandEntry def;
+    def.name=name;
+    if(msg->type == MessageType::AstableResult) {
+        MeasureResult *result = (MeasureResult*)msg->payload;
+        snprintf(buffer,CONFIG_MSG_PAYLOAD_LENGTH,"%f,%u,%u,%u\n",result->value,result->channel,result->ticks,result->elapsed);
+        return;
+    }
+    const CommandEntry *entry = cmd.commandForMessageType(msg->type);
+    if(NULL==entry) {
+        entry=&def;
+        snprintf(name,10,"?(%u)",(int)msg->type);
+    }
+    if(entry->params.args == 0xff) {
+        #pragma GCC diagnostic push
+        #pragma GCC diagnostic ignored "-Wformat-truncation"
+        snprintf(buffer,CONFIG_MSG_PAYLOAD_LENGTH,"%s %s",entry->name,(char *)msg->payload);
+        #pragma GCC diagnostic pop
+    } else {
+        snprintf(buffer,CONFIG_MSG_PAYLOAD_LENGTH,"%s %u %u %u",entry->name,
+            *((int*)(msg->payload)),
+            *((int*)(msg->payload+4)),
+            *((int*)(msg->payload+8)));
+    }
+}
+
 void Command::begin(){
 	systemQueue.send(MessageType::Stdout,"Command initialized");
     systemQueue.registerListener(MessageType::Stdin,&readLine);

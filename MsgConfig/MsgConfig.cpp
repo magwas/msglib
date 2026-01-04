@@ -59,23 +59,11 @@ void MsgConfig::begin() {
 }
 
 void MsgConfig::list() {
-    char name[10];
-    CommandEntry def;
-    def.name=name;
+    Message msg;
+    msg.type=MessageType::Stdout;
     for(int i=0; i< CONFIG_MSG_CONFIG_ENTRY_COUNT;i++) {
-        const CommandEntry *entry = cmd.commandForMessageType(cache[i].type);
-        if(NULL==entry) {
-            entry=&def;
-            snprintf(name,10,"?(%u)",(int)cache[i].type);
-        }
-        if(entry->params.args == 0xff)
-            systemQueue.send(MessageType::Stdout,"%s %s",entry->name,cache[i].payload);
-        else
-            systemQueue.send(MessageType::Stdout,"%s %u %u %u",entry->name,
-                *((int*)(cache[i].payload)),
-                *((int*)(cache[i].payload+4)),
-                *((int*)(cache[i].payload+8)));
-
+        cmd.messageToString(&cache[i],msg.payload);
+        systemQueue.send(&msg);
     }
 }
 

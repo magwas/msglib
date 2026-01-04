@@ -60,4 +60,18 @@ menu "Message passing"
         help
             The maximum number of listeners for system messages
 
+    config MSG_ASTABLE_CHANNEL_COUNT
+        int "count of measurement channels for the astable vibrator"
+        range 1 4
+        default 2
+        help
+            The number of channels for the Astable component
+
+    config MSG_CONFIG_ENTRY_COUNT
+        int "count of configuration entries"
+        range 10 512
+        default 32
+        help
+            The number of configuration entries stored in NVM by the MsgConfig component
+
 endmenu

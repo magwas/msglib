@@ -21,6 +21,13 @@ struct TemperaturePayload {
     uint32_t index;
 };
 
+struct MeasureResult {
+    alignas(double) double value;
+    int channel;
+    alignas(int) int ticks;
+    alignas(int) int elapsed;
+};
+
 typedef void (*Listener)(Message*);
 
 typedef struct  ListenerEntry {
