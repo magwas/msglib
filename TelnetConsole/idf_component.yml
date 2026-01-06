@@ -1,0 +1,5 @@
+dependencies:
+  MessageQueue:
+    path: ${MESSAGING_LIB}/MessageQueue
+  MsgWifi:
+    path: ${MESSAGING_LIB}/MsgWifi

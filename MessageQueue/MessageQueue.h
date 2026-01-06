@@ -8,7 +8,7 @@
 
 typedef struct  Message {
     MessageType type;
-    alignas(uint32_t) char payload[CONFIG_MSG_PAYLOAD_LENGTH];
+    char payload[CONFIG_MSG_PAYLOAD_LENGTH];
 } Message;
 
 struct CommandPayload {
@@ -22,10 +22,10 @@ struct TemperaturePayload {
 };
 
 struct MeasureResult {
-    alignas(double) double value;
+    float value;
     int channel;
-    alignas(int) int ticks;
-    alignas(int) int elapsed;
+    int ticks;
+    int elapsed;
 };
 
 typedef void (*Listener)(Message*);

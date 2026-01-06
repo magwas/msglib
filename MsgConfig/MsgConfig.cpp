@@ -54,8 +54,9 @@ void MsgConfig::begin() {
         return;
     }
     retrieve();
-    systemQueue.registerListener(MessageType::Config, command);
-    systemQueue.registerListener(MessageType::ConfigAdd, add);
+    systemQueue.registerListener(MessageType::config, command);
+    systemQueue.registerListener(MessageType::configadd, add);
+    systemQueue.registerListener(MessageType::configdel, del);
 }
 
 void MsgConfig::list() {
@@ -88,14 +89,12 @@ void MsgConfig::apply() {
     }
 }
 
-
-void MsgConfig::help() {
-        systemQueue.send(MessageType::Stdout,"1: store");
-        systemQueue.send(MessageType::Stdout,"2: retrieve");
-        systemQueue.send(MessageType::Stdout,"3: format");
-        systemQueue.send(MessageType::Stdout,"4: list");
-        systemQueue.send(MessageType::Stdout,"5: apply");
-        systemQueue.send(MessageType::Stdout,"-n: remove nth entry [0-%u]",CONFIG_MSG_CONFIG_ENTRY_COUNT-1);
+void MsgConfig::del(Message *msg) {
+    int index= *(int*)msg->payload;
+    if(index < CONFIG_MSG_CONFIG_ENTRY_COUNT) {
+        cache[index].type=MessageType::None;
+        return;
+    }
 }
 
 void MsgConfig::command(Message *msg) {
@@ -118,13 +117,6 @@ void MsgConfig::command(Message *msg) {
             apply();
             break;
         default:
-            if(cmd<0) {
-                int index = -cmd - 1;
-                if(index < CONFIG_MSG_CONFIG_ENTRY_COUNT) {
-                    cache[index].type=MessageType::None;
-                    return;
-                }
-            }
-            help();
+            break;
     }
 }

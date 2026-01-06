@@ -86,22 +86,16 @@ void MsgWifi::getStatus() {
         }
 }
 
-void MsgWifi::help() {
-    systemQueue.send(MessageType::Stdout,"1: connect");
-    systemQueue.send(MessageType::Stdout,"2: disconnect");
-    systemQueue.send(MessageType::Stdout,"3: report status");
-}
-
 void MsgWifi::command(Message *msg) {
     int cmd;
     switch(msg->type) {
-        case MessageType::WifiSSID:
+        case MessageType::wifissid:
             strncpy((char *)wifi_config.sta.ssid,msg->payload,WIFI_SSID_LENGTH);
             break;
-        case MessageType::WifiPasswd:
+        case MessageType::wifipasswd:
             strncpy((char *)wifi_config.sta.password,msg->payload,WIFI_PASSWD_LENGTH);
             break;
-        case MessageType::Wifi:
+        case MessageType::wifi:
             cmd = *((int*)msg->payload);
             switch(cmd) {
                 case 1:
@@ -114,7 +108,7 @@ void MsgWifi::command(Message *msg) {
                     getStatus();
                     break;
                 default:
-                    help();
+                    break;
             }
         default:
             break;
@@ -127,9 +121,9 @@ void MsgWifi::begin() {
     wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
     wifi_config.sta.pmf_cfg.capable = true;
     wifi_config.sta.pmf_cfg.required = false;
-    systemQueue.registerListener(MessageType::WifiSSID,command);
-    systemQueue.registerListener(MessageType::WifiPasswd,command);
-    systemQueue.registerListener(MessageType::Wifi,command);
+    systemQueue.registerListener(MessageType::wifissid,command);
+    systemQueue.registerListener(MessageType::wifipasswd,command);
+    systemQueue.registerListener(MessageType::wifi,command);
 }
 
 wifi_config_t MsgWifi::wifi_config = {};

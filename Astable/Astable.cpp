@@ -27,16 +27,6 @@ void Astable::measure() {
     lastMillis=pdTICKS_TO_MS(xTaskGetTickCount());
 }
 
-void Astable::help() {
-    systemQueue.send(MessageType::Stdout,"0:start (ch) (start=1,stop=0) ");
-    systemQueue.send(MessageType::Stdout,"1:pin= (ch) (pin) ");
-    systemQueue.send(MessageType::Stdout," ch=-1 is en for start and pin");
-    systemQueue.send(MessageType::Stdout,"2:r1= (ch) (r1) ");
-    systemQueue.send(MessageType::Stdout,"3:r2plus= (ch) (r2plus) ");
-    systemQueue.send(MessageType::Stdout,"4:r2= (ch) (r2) ");
-    systemQueue.send(MessageType::Stdout,"5:c= (ch) (c) ");
-    systemQueue.send(MessageType::Stdout,"6:config (ch) (any) ");
-}
 
 void Astable::command(Message * msg) {
     CommandPayload *payload = (CommandPayload *)msg->payload;
@@ -59,7 +49,7 @@ void Astable::command(Message * msg) {
                 systemQueue.send(MessageType::Stdout,"Enable pin: %u",enablePin);
                 break;
             default:
-                help();
+                break;
         }
         return;
     }
@@ -93,7 +83,7 @@ void Astable::command(Message * msg) {
             systemQueue.send(MessageType::Stdout,"r2: %u, c=%u",channel[ch].r2,channel[ch].c);
             break;
         default:
-            help();
+            break;
     }
 }
 Astable::Astable() {
@@ -117,7 +107,7 @@ void Astable::begin() {
         "Failed to install ISR service: %s\n",
             esp_err_to_name(err));
     }
-    systemQueue.registerListener(MessageType::AstableCommand,command);
+    systemQueue.registerListener(MessageType::astable,command);
     systemQueue.registerListener(MessageType::OneHz,listener);
 }
 void Astable::enable() {

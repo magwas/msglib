@@ -25,7 +25,7 @@ class Command {
     public:
         void begin();
         const CommandEntry* commandForMessageType(MessageType type);
-        static void parseCommand(char *payload, Message* msg);
+        static int parseCommand(char *payload, Message* msg);
         void messageToString(Message *msg,char *buffer);
 };
 

@@ -21,7 +21,6 @@ class MsgWifi {
         static void disconnect();
         static void getStatus();
         static void command(Message *);
-        static void help();
         static void eventHandler(void* arg, esp_event_base_t event_base,
                    int32_t event_id, void* event_data);
     public:

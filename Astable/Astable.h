@@ -21,12 +21,11 @@ class Astable {
         static void listener(Message *msg);
         void measure();
         static void command(Message * msg);
-        static void help();
-    public:
-        Astable();
-        static void begin();
         static void enable();
         static void disable();
         void start();
         void stop();
+    public:
+        Astable();
+        static void begin();
 };
