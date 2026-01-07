@@ -2,7 +2,9 @@
 
 class TelnetConsole {
     protected:
-        void callback(Message *msg);
+        static int client_fd;
+        static void console(Message *msg);
+        static void telnet_task(void *pvParameters);
     public:
-        void begin();
+        static void begin();
 };

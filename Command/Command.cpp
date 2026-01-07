@@ -51,7 +51,6 @@ void Command::cmdParser(Message * message) {
     if(0==parsed) {
         help();
     }
-    printf("message type=%u, arg=%u\n",(int)msg.type,*(int*)(msg.payload));
     if(msg.type != MessageType::None)
         systemQueue.send(&msg);
 }

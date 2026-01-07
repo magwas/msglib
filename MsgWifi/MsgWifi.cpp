@@ -12,30 +12,30 @@ void MsgWifi::eventHandler(void* arg, esp_event_base_t event_base,
             case WIFI_EVENT_STA_START:
                 esp_wifi_connect();
                 status=WifiStatus::Started;
-                systemQueue.send(MessageType::Stdout,"wifi started");
+                systemQueue.send(MessageType::WifiStatus,(size_t)5,(char)1,(int)0);
                 break;
 
             case WIFI_EVENT_STA_CONNECTED:
                 status=WifiStatus::Connected;
-                systemQueue.send(MessageType::Stdout,"wifi connected");
+                systemQueue.send(MessageType::WifiStatus,(size_t)5,(char)2,(int)0);
                 break;
 
             case WIFI_EVENT_STA_DISCONNECTED:
                 status=WifiStatus::Disconnected;
-                systemQueue.send(MessageType::Stdout,"wifi disconnected");
+                systemQueue.send(MessageType::WifiStatus,(size_t)5,(char)0,(int)0);
                 break;
         }
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         status=WifiStatus::GotIP;
         ip_event_got_ip_t* event = (ip_event_got_ip_t*) event_data;
-        systemQueue.send(MessageType::Stdout,"Got IP: " IPSTR, IP2STR(&event->ip_info.ip));
+        systemQueue.send(MessageType::WifiStatus,8,3,(int)event->ip_info.ip.addr);
+        systemQueue.send(MessageType::WifiStatus,8,4,(int)event->ip_info.netmask.addr);
+        systemQueue.send(MessageType::WifiStatus,8,5,(int)event->ip_info.gw.addr);
         s_retry_num = 0;
     }
 }
 
 void MsgWifi::init() {
-    esp_netif_init();
-    esp_event_loop_create_default();
 
     netif = esp_netif_create_default_wifi_sta();
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
@@ -117,6 +117,8 @@ void MsgWifi::command(Message *msg) {
 }
 
 void MsgWifi::begin() {
+    esp_netif_init();
+    esp_event_loop_create_default();
     status=WifiStatus::Disconnected;
     wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
     wifi_config.sta.pmf_cfg.capable = true;

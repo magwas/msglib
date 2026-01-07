@@ -217,7 +217,6 @@ int reconstructInput(char** formatStrings, char* resultBuffer, char* output) {
         
         // Look for command constant
         while (*ptr && !isspace(*ptr)) {
-            char* name_start = ptr;
             char* name_end = ptr;
             
             while (*name_end && *name_end != '=' && *name_end != ',' && !isspace(*name_end)) {
@@ -225,7 +224,6 @@ int reconstructInput(char** formatStrings, char* resultBuffer, char* output) {
             }
             
             if (*name_end == '=') {
-                int const_len = name_end - name_start;
                 char* val_start = name_end + 1;
                 int const_value = 0;
                 
@@ -294,7 +292,6 @@ int reconstructInput(char** formatStrings, char* resultBuffer, char* output) {
             char* s_val;
             string_with_len str_with_len;
         } value;
-        int old_offset = offset;
         extract_value(type, &result_ptr, &value, &offset);
         // Add space before value
         if (output_pos > 0) {
