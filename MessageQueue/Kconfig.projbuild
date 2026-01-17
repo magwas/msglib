@@ -60,6 +60,13 @@ menu "Message passing"
         help
             The maximum number of listeners for system messages
 
+    config MSG_MUX_CHIP_COUNT
+        int "number of 74 259 ICs"
+        range 1 4
+        default 2
+        help
+            "The number of 74 259 ICs"
+
     config MSG_ASTABLE_CHANNEL_COUNT
         int "count of measurement channels for the astable vibrator"
         range 1 4

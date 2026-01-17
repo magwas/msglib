@@ -63,6 +63,7 @@ void MsgWifi::init() {
 void MsgWifi::connect() {
     init();
     ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(34));
 }
 
 void MsgWifi::disconnect() {
@@ -83,6 +84,22 @@ void MsgWifi::getStatus() {
                 systemQueue.send(MessageType::Stdout,"Netmask: " IPSTR, IP2STR(&ip_info.netmask));
                 systemQueue.send(MessageType::Stdout,"Gateway: " IPSTR, IP2STR(&ip_info.gw));
             }
+            wifi_mode_t mode;
+            if(ESP_OK == esp_wifi_get_mode(&mode)) {
+                systemQueue.send(MessageType::Stdout,"mode: %u",mode);
+            }
+            wifi_ap_record_t ap_info;
+            if(ESP_OK == esp_wifi_sta_get_ap_info(&ap_info)) {
+                systemQueue.send(MessageType::Stdout,"channel: %u, rssi: %d, bandwidth: %u",
+                    ap_info.primary,
+                    ap_info.rssi,
+                    ap_info.bandwidth);
+            }
+            int8_t power;
+            if(ESP_OK == esp_wifi_get_max_tx_power(&power)) {
+                systemQueue.send(MessageType::Stdout,"power: %d",power);
+            }
+            
         }
 }
 

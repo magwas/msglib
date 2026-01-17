@@ -242,3 +242,79 @@ BOOST_AUTO_TEST_CASE(test_square_8)
     int value = *((int*)(result+1));
     BOOST_CHECK_EQUAL(8, value);
 }
+
+BOOST_AUTO_TEST_CASE(test_long_basic_positive)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_BASIC, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_BASIC, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_13, result[0]);
+    int64_t value = *(int64_t*)(result + 1);
+    BOOST_CHECK_EQUAL(INT64_POS_LARGE, value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_basic_negative)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_NEGATIVE, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_NEGATIVE, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_13, result[0]);
+    int64_t value = *(int64_t*)(result + 1);
+    BOOST_CHECK_EQUAL(INT64_NEG_LARGE, value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_zero)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_ZERO, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_ZERO, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_13, result[0]);
+    int64_t value = *(int64_t*)(result + 1);
+    BOOST_CHECK_EQUAL(INT64_ZERO, value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_small_value)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_SMALL, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_SMALL, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_13, result[0]);
+    int64_t value = *(int64_t*)(result + 1);
+    BOOST_CHECK_EQUAL(INT64_SMALL, value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_constant_max)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_CONSTANT_MAX, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_CONSTANT, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_14, result[0]);
+    int64_t constant_value = *(int64_t*)(result + 1);
+    int64_t direct_value = *(int64_t*)(result + 1 + sizeof(int64_t));
+    BOOST_CHECK_EQUAL(EXPECTED_CONSTANT_MAX, constant_value);
+    BOOST_CHECK_EQUAL(INT64_SMALL, direct_value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_constant_min)
+{
+    reset_result();
+    int res = parseInput((char **)formats, (char*)INPUT_TEST_LONG_CONSTANT_MIN, (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_CONSTANT, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_14, result[0]);
+    int64_t constant_value = *(int64_t*)(result + 1);
+    int64_t direct_value = *(int64_t*)(result + 1 + sizeof(int64_t));
+    BOOST_CHECK_EQUAL(EXPECTED_CONSTANT_MIN, constant_value);
+    BOOST_CHECK_EQUAL(INT64_NEG_SMALL, direct_value);
+}
+
+BOOST_AUTO_TEST_CASE(test_long_overflow_edge)
+{
+    // Test parsing near int64 limits
+    reset_result();
+    std::string input = CMD_13 " 9223372036854775806";  // One less than max
+    int res = parseInput((char **)formats, (char*)input.c_str(), (char*)result);
+    BOOST_CHECK_EQUAL(EXPECTED_RETURN_LONG_BASIC, res);
+    BOOST_CHECK_EQUAL(EXPECTED_CMD_ID_13, result[0]);
+    int64_t value = *(int64_t*)(result + 1);
+    BOOST_CHECK_EQUAL(9223372036854775806LL, value);
+}

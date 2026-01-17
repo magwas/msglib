@@ -63,6 +63,28 @@ static int parse_int_type(char* word_start, int word_len, char** output_ptr, int
     return 1;
 }
 
+// Parse a long type word (64-bit integer) - UPDATED with int64_t
+static int parse_long_type(char* word_start, int word_len, char** output_ptr, int* parsed_words) {
+    int64_t value = 0;
+    int sign = 1;
+    int i = 0;
+    
+    if (word_len > 0 && word_start[0] == '-') {
+        sign = -1;
+        i = 1;
+    }
+    
+    for (; i < word_len && isdigit(word_start[i]); i++) {
+        value = value * 10 + (word_start[i] - '0');
+    }
+    
+    value *= sign;
+    *((int64_t*)*output_ptr) = value;
+    *output_ptr += sizeof(int64_t);
+    (*parsed_words)++;
+    return 1;
+}
+
 // Parse a float type word
 static int parse_float_type(char* word_start, int word_len, char** output_ptr, int* parsed_words) {
     float value = 0.0f;
@@ -142,6 +164,7 @@ static int parse_direct_value(char type, char* word_start, int word_len, char** 
         case 'c': return parse_char_word(word_start, word_len, output_ptr, parsed_words);
         case 'w': return parse_word_type(word_start, word_len, output_ptr, parsed_words);
         case 'i': return parse_int_type(word_start, word_len, output_ptr, parsed_words);
+        case 'l': return parse_long_type(word_start, word_len, output_ptr, parsed_words);
         case 'f': return parse_float_type(word_start, word_len, output_ptr, parsed_words);
         case 's': return parse_string_type(word_start, word_len, output_ptr, parsed_words);
         case 'S': return parse_length_string_type(word_start, word_len, output_ptr, parsed_words);
@@ -153,11 +176,20 @@ static int parse_direct_value(char type, char* word_start, int word_len, char** 
 
 // Parse value from a constant (after '=')
 static int parse_constant_value(char type, char* val_start, char** output_ptr) {
-    int value = 0;
+    int64_t value = 0;
+    int sign = 1;
+    
+    if (*val_start == '-') {
+        sign = -1;
+        val_start++;
+    }
+    
     while (*val_start && *val_start != ',' && !isspace(*val_start) && isdigit(*val_start)) {
         value = value * 10 + (*val_start - '0');
         val_start++;
     }
+    
+    value *= sign;
     
     switch (type) {
         case 'c':
@@ -169,8 +201,12 @@ static int parse_constant_value(char type, char* val_start, char** output_ptr) {
             *output_ptr += sizeof(uint16_t);
             return 1;
         case 'i':
-            *((int*)*output_ptr) = value;
+            *((int*)*output_ptr) = (int)value;
             *output_ptr += sizeof(int);
+            return 1;
+        case 'l':
+            *((int64_t*)*output_ptr) = value;
+            *output_ptr += sizeof(int64_t);
             return 1;
         default:
             return 0;
@@ -214,8 +250,6 @@ static int try_match_constants(char* word_start, int word_len, char** fmt, char 
     return matched;
 }
 
-
-// Process one descriptor in the format string
 // Process one descriptor in the format string
 static int process_descriptor(char** fmt, char* word_start, int word_len, char** input_ptr,
                               char** output_ptr, int* parsed_words, int is_first_format, 

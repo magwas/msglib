@@ -13,5 +13,7 @@ const char *formats[] = {
     "ccmd10=10 iop1=1,op2=2,op3=3 i i",
     "ccmd11=11 a",
     "ccmd12=12 A",
+    "ccmd13=13 l",
+    "ccmd14=14 lMAX=9223372036854775807,MIN=-9223372036854775808 l",
     NULL
 };
