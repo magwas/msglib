@@ -16,7 +16,7 @@ void SerialConsole::task(void *self) {
 }
 
 void SerialConsole::console(Message *msg) {
-    printf("%s\n",msg->payload);
+    printf("[console]%s\n",msg->payload);
 }
 
 
